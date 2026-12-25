@@ -85,7 +85,7 @@ function createTapCard(tap, index) {
 
     <section class="percentage-section">
       <div class="percentage-row">
-        <span class="percentage-label">Full</span>
+        <span class="percentage-label">Amount</span>
         <span class="percentage-value" data-field="percentage">--%</span>
       </div>
       <div class="progress-bar">

@@ -23,21 +23,60 @@ function createDisplayServer({ config = JSON.parse(fs.readFileSync(path.join(__d
   const publicTaps = taps.map(({ id, name, beerName, beerStyle, source, abv }) => ({ id, name, beerName, beerStyle, source: source || 'plaato', abv }));
   function broadcastToFrontend(message) {
     const data = JSON.stringify(message);
-    for (const client of frontendClients) if (client.readyState === WebSocket.OPEN) client.send(data);
+    for (const client of frontendClients) {
+      if (client.readyState === WebSocket.OPEN) {
+        try { client.send(data); } catch { /* one dead client must not silence the others */ }
+      }
+    }
   }
   const estimated = createEstimatedPoller({ origin: env.POS_SERVER_URL || '', secret: env.KEG_TRACKING_SECRET || '',
     fetchImpl, onChange: kegs => broadcastToFrontend(store.estimated(kegs)) });
-  let lastLeaderboard = null;
+  let lastLeaderboard = null, leaderboardBaseline = null;
+  // After a reset the leaderboard shows only purchases made since the reset.
+  // leaderboardBaseline is the POS snapshot captured at reset time; subsequent
+  // polls are subtracted against it so the screens never show pre-reset totals.
+  function leaderboardSinceReset(current) {
+    const baseDrinks = new Map(leaderboardBaseline.byDrinks.map(e => [e.name, e.value]));
+    const baseSpent = new Map(leaderboardBaseline.bySpent.map(e => [e.name, e.value]));
+    const byDrinks = current.byDrinks
+      .map(e => ({ ...e, value: Math.max(0, e.value - (baseDrinks.get(e.name) || 0)) }))
+      .filter(e => e.value > 0)
+      .map((e, i) => ({ ...e, rank: i + 1 }));
+    const bySpent = current.bySpent
+      .map(e => ({ ...e, value: Math.max(0, e.value - (baseSpent.get(e.name) || 0)) }))
+      .filter(e => e.value > 0)
+      .map((e, i) => ({ ...e, rank: i + 1 }));
+    return { byDrinks, bySpent, period: current.period };
+  }
   const leaderboard = createLeaderboardPoller({ origin: env.POS_SERVER_URL || '', secret: env.KEG_TRACKING_SECRET || '',
     fetchImpl, onChange: data => {
-      const validated = validateLeaderboard(data);
-      if (validated) lastLeaderboard = validated;
-      broadcastToFrontend({ type: 'leaderboard', ...validated, ticker: leaderboardTicker });
+      const validated = data ? validateLeaderboard(data) : null;
+      const toBroadcast = validated ? (leaderboardBaseline ? leaderboardSinceReset(validated) : validated) : null;
+      if (toBroadcast) lastLeaderboard = toBroadcast;
+      broadcastToFrontend({ type: 'leaderboard', ...(toBroadcast || { byDrinks: [], bySpent: [], period: '' }), ticker: leaderboardTicker });
     } });
   const paymentDisplay = createPaymentDisplay({ secret: env.PAYMENT_DISPLAY_SECRET || '',
     imagePath: env.VIPPS_QR_IMAGE_PATH, broadcast: broadcastToFrontend });
+  // Admin panel: manual leaderboard reset for the screens only. Customer purchases
+  // on bodenbar-kunder-rework are never touched — the leaderboard is a read-only
+  // mirror of the POS. Resetting clears the screens; the next POS poll refills them
+  // automatically, and "Gjenopprett" fetches fresh right away.
+  const adminRouter = express.Router();
+  adminRouter.post('/leaderboard/reset', (_req, res) => {
+    leaderboardBaseline = lastLeaderboard ? { ...lastLeaderboard, byDrinks: [...lastLeaderboard.byDrinks], bySpent: [...lastLeaderboard.bySpent] } : { byDrinks: [], bySpent: [], period: '' };
+    lastLeaderboard = { byDrinks: [], bySpent: [], period: '' };
+    broadcastToFrontend({ type: 'leaderboard', byDrinks: [], bySpent: [], period: '', ticker: leaderboardTicker });
+    res.json({ ok: true, reset: true });
+  });
+  adminRouter.post('/leaderboard/restore', (_req, res) => {
+    leaderboardBaseline = null;
+    leaderboard.start();
+    res.json({ ok: true, restored: true });
+  });
   app.use(express.static(path.join(__dirname, 'public')));
   app.get('/leaderboard', (_req, res) => res.sendFile(path.join(__dirname, 'public/leaderboard.html')));
+  app.get('/admin', (_req, res) => res.sendFile(path.join(__dirname, 'public/admin.html')));
+  app.use('/api/admin', adminRouter);
   app.use('/api', paymentDisplay.router);
   app.get('/health', (_req, res) => res.json({ status: 'ok', server: 'tap-display', plaatoServer: plaatoBaseUrl }));
   app.get('/api/config', (_req, res) => res.json({ taps: publicTaps }));
@@ -121,7 +160,7 @@ function createDisplayServer({ config = JSON.parse(fs.readFileSync(path.join(__d
     wss.close();
     server.close();
   }
-  return { app, server, store, estimated, start, close, refreshPlaato };
+  return { app, server, store, estimated, leaderboard, start, close, refreshPlaato };
 }
 if (require.main === module) {
   const display = createDisplayServer();

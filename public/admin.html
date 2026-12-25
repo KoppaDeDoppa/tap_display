@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Brewery Tap Display</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <h1 class="venue-name">BODENBAR</h1>
+    <a href="/" class="header-link">Tap display</a>
+    <a href="/leaderboard" class="header-link">Leaderboard</a>
+    <div class="status-indicator" id="connectionStatus">
+      <span class="status-dot"></span>
+      <span class="status-text">Kobler til...</span>
+    </div>
+  </header>
+
+  <main class="taps-grid" id="adminGrid">
+    <section class="admin-panel">
+      <h2>Admin — leaderboard</h2>
+      <p class="admin-hint">Nullstillingen gjelder kun skjermvisningen. Kundehandlene i BodenBar tømmes ikke.</p>
+      <div class="admin-actions">
+        <button id="resetBtn">Nullstill leaderboard</button>
+        <button id="restoreBtn">Gjenopprett leaderboard</button>
+      </div>
+      <p id="adminStatus" class="admin-status"></p>
+      <h3>Vises på skjermene nå</h3>
+      <div id="leaderboardPeriod"></div>
+      <ul id="leaderboardList"></ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="last-updated" id="lastUpdated">Last updated: --</div>
+    <div class="version">Tap Display v0.4.1</div>
+  </footer>
+
+  <script src="admin.js"></script>
+</body>
+</html>

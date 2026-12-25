@@ -238,7 +238,16 @@ Alternatively, the POS can use `TAP_DISPLAY_URL=http://10.0.0.33:3005` over your
 
 **Privacy and payment limits:** the existing TV HTTP/WebSocket interface is not login-protected. All reachable TV browsers can receive the displayed amount, so restrict port 3005 to trusted LAN/Tailscale devices using firewall and Tailscale ACLs; do not publish it to the internet. The server secret protects sending new displays, not viewing the screen. The amount is a snapshot at button press, not a payment request that tracks future purchases. Scanning the static QR may require **manual amount entry in Vipps**. Verify the recipient and scan behavior from the physical TV before use, and confirm payment manually in BodenBar. A success message only confirms the TV server accepted the request, not that a physical screen rendered it or payment was received.
 
-### Development checks
+### Admin panel
+
+The admin panel at `/admin` is a subsite like `/leaderboard`. It lets you manually reset the leaderboard shown on the screens — for example before a new month or after an event — without touching anything on bodenbar-kunder-rework: customer purchases, balances and history there are never changed. Resetting clears the screens; from then on the leaderboard only counts purchases made after the reset, while the POS keeps its full records. Press "Gjenopprett ledertavla" to show the full POS leaderboard again.
+
+1. Open `http://<display>:3005/admin` and press "Nullstill ledertavla".
+2. The screens go blank for the leaderboard; new purchases after the reset show up as they happen. Press "Gjenopprett ledertavla" to fetch the full POS leaderboard again.
+
+Like the rest of the TV interface, keep port 3005 on your trusted LAN only.
+
+## Development checks
 
 ```bash
 npm test

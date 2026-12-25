@@ -96,7 +96,7 @@ function createKegStore(taps, generation = randomUUID()) {
   };
 }
 function createLeaderboardPoller({ origin = '', secret = '', fetchImpl = fetch, now = Date.now,
-    schedule = setTimeout, cancel = clearTimeout, interval = 60000, timeout = 4000,
+    schedule = setTimeout, cancel = clearTimeout, interval = 10000, timeout = 4000,
     onChange = () => {} } = {}) {
   const base = validateConnection(origin, secret);
   let data = null, stopped = false, running = false, nextTimer, controller;
