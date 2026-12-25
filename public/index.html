@@ -8,10 +8,16 @@
 </head>
 <body>
   <header class="header">
-    <h1 class="venue-name">BODENBAR</h1>
-    <div class="status-indicator" id="connectionStatus">
-      <span class="status-dot"></span>
-      <span class="status-text">Connecting...</span>
+    <div class="venue">
+      <h1 class="venue-name">BODENBAR</h1>
+      <img src="images/nissebodenbar.png" alt="Santa drinking beer" class="venue-logo" aria-hidden="true">
+    </div>
+    <div class="header-right">
+      <a href="/admin" class="header-link">Admin</a>
+      <div class="status-indicator" id="connectionStatus">
+        <span class="status-dot"></span>
+        <span class="status-text">Connecting...</span>
+      </div>
     </div>
   </header>
 
@@ -22,7 +28,6 @@
   <footer class="footer">
     <div class="last-updated" id="lastUpdated">Last updated: --</div>
     <a href="/leaderboard" class="footer-link">Leaderboard</a>
-    <a href="/admin" class="footer-link">Admin</a>
     <div class="version">Tap Display v0.4.1</div>
   </footer>
 

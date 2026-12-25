@@ -125,12 +125,32 @@ body {
   border-bottom: 1px solid var(--border-color);
 }
 
+.venue {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .venue-name {
   color: var(--text-primary);
   font-size: var(--font-size-title);
   font-weight: 650;
   letter-spacing: -0.045em;
   line-height: 1.1;
+}
+
+.venue-logo {
+  display: block;
+  width: auto;
+  height: clamp(40px, 4.5vh, 70px);
+  margin-left: 12px;
+  flex: 0 0 auto;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
 .status-indicator {
