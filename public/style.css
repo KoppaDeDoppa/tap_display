@@ -527,8 +527,8 @@ body {
   .top3-stat-value { font-size: clamp(20px, 1.3vw, 28px) !important; font-weight: 700 !important; }
 
   .leaderboard-rest { flex: 1 !important; display: flex !important; flex-direction: column !important; }
-  .leaderboard-rest-grid { gap: clamp(14px, 1.5vw, 22px) !important; align-items: center !important; flex: 1 !important; }
-  .leaderboard-rest-column { gap: 6px !important; justify-content: center !important; min-height: 160px !important; }
+  .leaderboard-rest-grid { gap: clamp(14px, 1.5vw, 22px) !important; flex: 1 !important; }
+  .leaderboard-rest-column { gap: 6px !important; }
   .leaderboard-rest-column li {
     gap: 10px !important;
     padding: 8px 12px !important;
@@ -788,15 +788,12 @@ body {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: clamp(16px, 2vw, 32px);
-  align-items: center; /* center columns vertically */
   flex: 1; /* take remaining space in leaderboard-rest flex column */
 }
 .leaderboard-rest-column {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  justify-content: center; /* center items vertically within column */
-  min-height: 200px; /* ensure enough space for centering to be visible */
 }
 .leaderboard-rest-column ol {
   list-style: none;
