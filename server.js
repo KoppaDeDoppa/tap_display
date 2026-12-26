@@ -19,6 +19,8 @@ function createDisplayServer({ config = JSON.parse(fs.readFileSync(path.join(__d
   const leaderboardTicker = env.LEADERBOARD_TICKER || config.leaderboardTicker || '';
   let plaatoWs, reconnectTimer, stopped = false, started = false;
   let upstreamRevision = 0;
+  // Snow is on by default on every screen that has it; the admin panel can toggle it.
+  let snowEnabled = true;
   const frontendClients = new Set();
   const publicTaps = taps.map(({ id, name, beerName, beerStyle, source, abv }) => ({ id, name, beerName, beerStyle, source: source || 'plaato', abv }));
   function broadcastToFrontend(message) {
@@ -72,6 +74,11 @@ function createDisplayServer({ config = JSON.parse(fs.readFileSync(path.join(__d
     leaderboardBaseline = null;
     leaderboard.start();
     res.json({ ok: true, restored: true });
+  });
+  adminRouter.post('/snow', (_req, res) => {
+    snowEnabled = !snowEnabled;
+    broadcastToFrontend({ type: 'snow', enabled: snowEnabled });
+    res.json({ ok: true, enabled: snowEnabled });
   });
   app.use(express.static(path.join(__dirname, 'public')));
   app.get('/leaderboard', (_req, res) => res.sendFile(path.join(__dirname, 'public/leaderboard.html')));
@@ -141,6 +148,7 @@ function createDisplayServer({ config = JSON.parse(fs.readFileSync(path.join(__d
     client.send(JSON.stringify({ type: 'config', taps: publicTaps }));
     client.send(JSON.stringify(store.snapshot()));
     client.send(JSON.stringify(paymentDisplay.snapshot()));
+    client.send(JSON.stringify({ type: 'snow', enabled: snowEnabled }));
     if (lastLeaderboard) client.send(JSON.stringify({ type: 'leaderboard', ...lastLeaderboard, ticker: leaderboardTicker }));
     client.on('close', () => frontendClients.delete(client));
     client.on('error', () => frontendClients.delete(client));

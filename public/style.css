@@ -90,6 +90,7 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  .snow { display: none !important; }
 }
 
 html, body {
@@ -840,4 +841,27 @@ body {
   color: var(--text-muted);
   padding: 32px;
   font-size: clamp(16px, 1vw, 20px);
+}
+
+/* Snow flakes over the leaderboard — decoration only. pointer-events: none so
+   they never get in the way of anything on the screen. */
+.snow {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  overflow: hidden;
+}
+.flake {
+  position: absolute;
+  top: -12px;
+  background: #fff;
+  border-radius: 50%;
+  filter: blur(0.4px);
+  animation: snow-fall linear infinite;
+}
+@keyframes snow-fall {
+  0% { transform: translateY(-12px); opacity: 0; }
+  15%, 85% { opacity: var(--flake-opacity); }
+  100% { transform: translateY(110vh) translateX(var(--drift)); opacity: 0; }
 }

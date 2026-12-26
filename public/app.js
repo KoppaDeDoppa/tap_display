@@ -18,6 +18,27 @@ const connectionStatus = document.getElementById('connectionStatus');
 const statusText = connectionStatus.querySelector('.status-text');
 const lastUpdatedEl = document.getElementById('lastUpdated');
 
+// Snow flakes — decoration only, never in the way (pointer-events: none).
+// Transform-only animation stays on the compositor, cheap on a TV screen.
+// Guarded so the file also loads in test harnesses without a real DOM.
+let snow;
+if (typeof document !== 'undefined' && document.createElement) {
+  snow = document.createElement('div');
+  snow.className = 'snow';
+  document.body.appendChild(snow);
+  for (let i = 0; i < 30; i++) {
+    const f = document.createElement('div');
+    f.className = 'flake';
+    f.style.left = Math.random() * 100 + '%';
+    f.style.width = f.style.height = (2 + Math.random() * 4) + 'px';
+    f.style.animationDuration = (4 + Math.random() * 6) + 's';
+    f.style.animationDelay = Math.random() * 10 + 's';
+    f.style.setProperty('--flake-opacity', 0.35 + Math.random() * 0.45);
+    f.style.setProperty('--drift', (Math.random() * 60 - 30) + 'px');
+    snow.appendChild(f);
+  }
+}
+
 // Initialize
 document.addEventListener('DOMContentLoaded', async () => {
   await loadConfig();
@@ -215,6 +236,10 @@ function acceptSnapshot(message, fromWebSocket) {
 function handleWebSocketMessage(message) {
   if (message?.type === 'payment-display') {
     window.paymentOverlay.handle(message);
+    return;
+  }
+  if (message?.type === 'snow') {
+    if (snow) snow.hidden = !message.enabled;
     return;
   }
   if (acceptSnapshot(message, true)) return;

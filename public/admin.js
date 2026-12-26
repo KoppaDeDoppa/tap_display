@@ -6,6 +6,7 @@
 
 const resetBtn = document.getElementById('resetBtn');
 const restoreBtn = document.getElementById('restoreBtn');
+const snowBtn = document.getElementById('snowBtn');
 const statusEl = document.getElementById('adminStatus');
 const periodEl = document.getElementById('leaderboardPeriod');
 const listEl = document.getElementById('leaderboardList');
@@ -18,6 +19,7 @@ let reconnectTimer = null;
 document.addEventListener('DOMContentLoaded', () => {
   resetBtn.addEventListener('click', () => adminRequest('/api/admin/leaderboard/reset', 'Ledertavla er nullstilt på skjermene.'));
   restoreBtn.addEventListener('click', () => adminRequest('/api/admin/leaderboard/restore', 'Ledertavla er gjenopprettet.'));
+  snowBtn.addEventListener('click', toggleSnow);
   connectWebSocket();
 });
 
@@ -40,6 +42,10 @@ function connectWebSocket() {
   ws.onmessage = (event) => {
     try {
       const message = JSON.parse(event.data);
+      if (message?.type === 'snow') {
+        snowBtn.textContent = message.enabled ? 'Snø: på' : 'Snø: av';
+        return;
+      }
       if (message?.type === 'leaderboard') renderLeaderboard(message);
     } catch { /* Ignore malformed messages. */ }
   };
@@ -90,6 +96,23 @@ async function adminRequest(path, okText) {
     setStatus('Kunne ikke koble til serveren.', 'error');
   } finally {
     resetBtn.disabled = restoreBtn.disabled = false;
+  }
+}
+
+async function toggleSnow() {
+  snowBtn.disabled = true;
+  try {
+    const response = await fetch('/api/admin/snow', { method: 'POST' });
+    if (response.ok) {
+      const data = await response.json();
+      setStatus(data.enabled ? 'Snø skruet på skjermene.' : 'Snø skruet av på skjermene.', 'ok');
+    } else {
+      setStatus(`Feil ${response.status}.`, 'error');
+    }
+  } catch {
+    setStatus('Kunne ikke koble til serveren.', 'error');
+  } finally {
+    snowBtn.disabled = false;
   }
 }
 
